@@ -1,57 +1,38 @@
-import pandas as pd
-from genomic_benchmarks.loc2seq import download_dataset
+import matplotlib.pyplot as plt
+
+from data import load_data, check_data, split_data, add_gc_content
 
 
-from pathlib import Path
+df = load_data()
+check_data(df)
+train, val, test = split_data(df)
 
-dataset_path = (
-    Path.home() / ".genomic_benchmarks" / "human_nontata_promoters"
+train = add_gc_content(train)
+
+print(train[["sequence", "label", "gc_content"]].head())
+
+print(train.groupby("label")["gc_content"].mean())
+print(train.groupby("label")["gc_content"].describe())
+
+
+plt.hist(
+    train[train["label"] == 0]["gc_content"],
+    bins=40,
+    alpha=0.5,
+    density=True,
+    label="Non-promoters"
 )
 
-if not dataset_path.exists():
-    dataset_path = download_dataset(
-        "human_nontata_promoters",
-        version=0
-    )
-else:
-    print("Using existing dataset.")
+plt.hist(
+    train[train["label"] == 1]["gc_content"],
+    bins=40,
+    alpha=0.5,
+    density=True,
+    label="Promoters"
+)
 
-print(dataset_path)
-
-records = []
-
-for split in ["train", "test"]:
-    for label_name, label in [("negative", 0), ("positive", 1)]:
-        folder = dataset_path / split / label_name
-
-        for file in sorted(folder.glob("*.txt")):
-            sequence = file.read_text().strip()
-
-            records.append({
-                "sequence": sequence,
-                "label": label,
-                "split": split
-            })
-
-
-df = pd.DataFrame(records)
-
-print(df.head())
-print(df.shape)
-
-counts = df.groupby(["split", "label"]).size().unstack()
-print(counts)
-
-# Sequence lengths
-df["length"] = df["sequence"].str.len()
-print(df["length"].value_counts())
-
-# Alphabet
-alphabet = set("".join(df["sequence"]))
-print(alphabet)
-
-df["n_count"] = df["sequence"].str.count("N")
-print(df["n_count"].value_counts().sort_index())
-
-df["has_n"] = df["n_count"] > 0
-print(df.groupby(["split", "label"])["has_n"].sum())
+plt.xlabel("GC content")
+plt.ylabel("Density")
+plt.title("GC content by class")
+plt.legend()
+plt.show()
