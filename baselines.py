@@ -1,9 +1,13 @@
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, roc_auc_score
-
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from features import kmer_features
+from features import kmer_features, generate_vocabulary
 from data import load_data, split_data, add_gc_content
 
 
@@ -64,4 +68,49 @@ plt.axvline(threshold, linestyle="--")
 plt.xlabel("GC content")
 plt.ylabel("Probability of promoter")
 plt.title("GC-content logistic regression")
-plt.show()
+# plt.show()
+
+for k in [1, 2, 3, 4, 5]:
+    print(f"\n--- {k}-mer logistic regression ---")
+
+    X_train = kmer_features(train["sequence"], k)
+    X_val = kmer_features(val["sequence"], k)
+
+    print("Training shape:", X_train.shape)
+
+    kmer_model = make_pipeline(
+        StandardScaler(),
+        LogisticRegression(max_iter=1000)
+    )
+
+    kmer_model.fit(X_train, y_train)
+
+    evaluate_model(kmer_model, X_val, y_val)
+
+vocabulary = generate_vocabulary(k)
+
+logistic = kmer_model.named_steps["logisticregression"]
+
+weights = logistic.coef_[0]
+
+print(weights.shape)
+print(weights[:10])
+
+importance = pd.DataFrame({
+    "kmer": vocabulary,
+    "weight": weights
+})
+
+print(importance.head())
+
+print("Top promoter-associated k-mers:")
+
+print(
+    importance.sort_values("weight", ascending=False).head(10)
+)
+
+print("Top non-promoter-associated k-mers:")
+
+print(
+    importance.sort_values("weight", ascending=True).head(10)
+)
