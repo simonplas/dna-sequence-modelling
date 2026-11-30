@@ -105,6 +105,20 @@ def split_data(df):
     assert set(train["sequence"]).isdisjoint(test["sequence"])
     assert set(val["sequence"]).isdisjoint(test["sequence"])
 
+    train_sequences = set(train["sequence"])
+    val_sequences = set(val["sequence"])
+
+    val_rc = {
+        reverse_complement(seq)
+        for seq in val_sequences
+    }
+
+    rc_overlap = train_sequences.intersection(val_rc)
+
+    print("Train-validation reverse complement overlap:", len(rc_overlap))
+
+    assert len(rc_overlap) == 0
+
     return train, val, test
 
 def add_gc_content(df):

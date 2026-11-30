@@ -38,6 +38,26 @@ def kmer_features(sequences, k):
         for sequence in sequences
     ])
 
+def one_hot_encode(sequence):
+    mapping = {
+        "A": [1, 0, 0, 0],
+        "C": [0, 1, 0, 0],
+        "G": [0, 0, 1, 0],
+        "T": [0, 0, 0, 1],
+        "N": [0, 0, 0, 0]
+    }
+
+    return np.array([
+        mapping[base] for base in sequence
+    ], dtype=np.float32)
+
+
+def one_hot_features(sequences):
+    return np.array([
+        one_hot_encode(sequence)
+        for sequence in sequences
+    ])
+
 
 if __name__ == "__main__":
     X = kmer_features(["ATGATG", "GGCCAA"], 2)
