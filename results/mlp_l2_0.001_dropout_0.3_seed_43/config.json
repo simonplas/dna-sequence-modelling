@@ -1,0 +1,15 @@
+{
+    "model": "mlp",
+    "seed": 43,
+    "input_size": 1004,
+    "hidden_sizes": [
+        128,
+        64
+    ],
+    "dropout": 0.3,
+    "learning_rate": 0.001,
+    "weight_decay": 0.001,
+    "batch_size": 64,
+    "num_epochs": 20,
+    "patience": 3
+}
