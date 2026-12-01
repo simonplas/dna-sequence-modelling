@@ -58,18 +58,9 @@ def run_experiment(config):
         checkpoint_path=output_dir / "model.pt"
     )
 
-    plot_learning_curves(
-        history,
-        output_dir,
-        show=False
-    )
+    plot_learning_curves(history, output_dir, show=False)
 
-    save_results(
-        config,
-        history,
-        best_results,
-        output_dir
-    )
+    save_results(config, history, best_results, output_dir)
 
     return best_results
 
